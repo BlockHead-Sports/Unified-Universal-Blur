@@ -78,10 +78,25 @@ namespace Unified.UniversalBlur.Runtime
                 (renderingData.cameraData.isSceneViewCamera))
             {
                 _blurPass.DrawDefaultTexture();
-                
+
                 return;
             }
-            
+
+            // Skip cameras that render into an offscreen RenderTexture rather
+            // than to the display — e.g. a screen / match recorder that
+            // re-renders the game camera into a RenderTexture. The blur only
+            // feeds on-screen UI through the global blur texture, so it has no
+            // purpose for an offscreen capture; worse, injecting this pass
+            // (which requires the camera colour texture, after post-processing)
+            // while a camera renders to a RenderTexture perturbs URP's
+            // post-processing blit and crops / zooms the captured image. The
+            // on-screen render is unaffected (its target is the display, so
+            // cameraData.targetTexture is null there).
+            if (renderingData.cameraData.targetTexture != null)
+            {
+                return;
+            }
+
             var passData = GetBlurConfig(renderingData);
             
             _blurPass.Setup(passData);
