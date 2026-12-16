@@ -27,8 +27,10 @@ static const half  HALF_HUNDRED     = half(100.0);
 
 // Params
 int _Iteration;
-half _BlurOffset;
-half4 _BlurParams;
+float _BlurOffset;
+// Full precision: Unity 7 WebGPU decorates a half uniform load as RelaxedPrecision twice, which fails
+// SPIR-V validation and leaves the blur without a WebGPU program.
+float4 _BlurParams;
 
 #if UNITY_VERSION <= 600000
 half2 _BlitTexture_TexelSize;
